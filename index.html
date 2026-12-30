@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tilt !</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif;
+         color: #2b2150; display: flex; justify-content: center;
+         background: linear-gradient(150deg, #5b3cc4 0%, #b5458f 55%, #f28a5b 100%) fixed; }
+  main { width: 100%; max-width: 980px; padding: 24px 16px 40px; text-align: center; }
+  h1 { margin: 0 0 24px; display: flex; justify-content: center; gap: 8px; }
+  h1 span { display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 78px; border-radius: 20px;
+         font-size: 3.2rem; font-weight: 900; color: #fff; box-shadow: 0 7px 0 #0003; }
+  h1 span:nth-child(1) { background: #e5486b; transform: rotate(-8deg); }
+  h1 span:nth-child(2) { background: #3a7bd5; transform: rotate(5deg); }
+  h1 span:nth-child(3) { background: #1f9d78; transform: rotate(-4deg); }
+  h1 span:nth-child(4) { background: #8a54c9; transform: rotate(6deg); }
+  h1 span:nth-child(5) { background: #ffd166; color: #2b2150; transform: rotate(14deg) translateY(-6px); }
+  #ecran { background: #fffaf3; border-radius: 28px; padding: 28px 20px; box-shadow: 0 20px 50px #2b215055;
+         animation: entree .3s ease-out; }
+  @keyframes entree { from { opacity: 0; transform: translateY(10px); } }
+  input, textarea, select { font: inherit; padding: 14px 16px; border: 2px solid #e6dcf5; border-radius: 16px;
+         width: 100%; max-width: 560px; margin: 6px 0; color: #2b2150; background: #fff; }
+  input:focus, textarea:focus, select:focus { outline: 3px solid #b5458f55; border-color: #b5458f; }
+  textarea { max-width: 100%; min-height: 280px; text-align: left; }
+  button { font: inherit; font-weight: 800; padding: 14px 30px; border: 0; border-radius: 999px;
+         background: #ffd166; color: #2b2150; cursor: pointer; margin: 8px 6px; box-shadow: 0 5px 0 #d99a1f; }
+  button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #d99a1f; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.discret { background: transparent; color: #6b4fbf; text-decoration: underline; font-weight: 600; box-shadow: none; }
+  .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .rep { margin: 0; min-height: 110px; padding: 20px; border-radius: 22px; font-size: 1.6rem; font-weight: 800;
+         color: #fff; overflow-wrap: anywhere; display: flex; flex-direction: column; justify-content: center; align-items: center;
+         box-shadow: 0 6px 0 #0000002e; }
+  button.rep:active:not(:disabled) { box-shadow: 0 2px 0 #0000002e; }
+  .rep:disabled { cursor: default; }
+  .c0 { background: #e5486b; } .c1 { background: #3a7bd5; } .c2 { background: #1f9d78; } .c3 { background: #8a54c9; }
+  .vrai { background: #1f9d78; } .faux { background: #e5486b; }
+  .vrai::before { content: "✓"; font-size: 2.2rem; line-height: 1; }
+  .faux::before { content: "✕"; font-size: 2.2rem; line-height: 1; }
+  .pale { opacity: .25; }
+  .gros { font-size: 4rem; font-weight: 900; margin: 8px 0; color: #5b3cc4; }
+  .code { display: inline-block; letter-spacing: .2em; padding: 8px 24px 8px 38px; border: 4px dashed #b5458f; border-radius: 24px; }
+  .chrono { width: 110px; height: 110px; margin: 8px auto; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+         background: #ffd166; font-size: 3rem; font-weight: 900; box-shadow: inset 0 0 0 8px #fff8; }
+  .chrono.vite { background: #e5486b; color: #fff; animation: pouls 1s infinite; }
+  @keyframes pouls { 50% { transform: scale(1.08); } }
+  .etape { display: inline-block; background: #efe8fc; color: #5b3cc4; border-radius: 999px; padding: 6px 16px; font-weight: 800; margin: 0; }
+  .question { font-size: 2rem; font-weight: 800; margin: 16px 0; overflow-wrap: anywhere; }
+  .noms span { display: inline-block; background: #efe8fc; border-radius: 999px; padding: 10px 18px; margin: 5px; font-weight: 700;
+         animation: entree .3s ease-out; }
+  ol { max-width: 480px; margin: 22px auto; padding: 0; list-style: none; counter-reset: rang; text-align: left; font-size: 1.3rem; }
+  li { counter-increment: rang; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px;
+         padding: 12px 16px; margin: 8px 0; box-shadow: 0 3px 10px #2b21501a; }
+  li::before { content: counter(rang); min-width: 1.6em; text-align: center; font-weight: 900; color: #5b3cc4; }
+  li:nth-child(1) { background: #fff0c2; } li:nth-child(1)::before { content: "🥇"; }
+  li:nth-child(2)::before { content: "🥈"; } li:nth-child(3)::before { content: "🥉"; }
+  li span { margin-left: auto; font-weight: 800; white-space: nowrap; }
+  .note { font-size: 1.35rem; background: #fff0c2; border-radius: 18px; padding: 18px; margin-top: 24px; }
+  .note::before { content: "💡 "; }
+  .erreur { color: #fff; font-weight: 700; min-height: 1.4em; margin-top: 12px; }
+  .aide { color: #7a7196; font-size: .95rem; }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 16px; pointer-events: none; animation: chute 3s linear forwards; }
+  @keyframes chute { to { transform: translateY(105vh) rotate(720deg); } }
+  @media (max-width: 480px) { h1 span { width: 52px; height: 60px; font-size: 2.4rem; border-radius: 15px; } .question { font-size: 1.5rem; } .rep { font-size: 1.25rem; padding: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 aria-label="Tilt !"><span>T</span><span>i</span><span>l</span><span>t</span><span>!</span></h1>
+  <div id="ecran"></div>
+  <div class="erreur" id="erreur"></div>
+</main>
+
+<script>
+const EXEMPLE = `Quelle est la capitale de l'Italie ?
+Milan
+*Rome
+Naples
+Venise
+
+Combien font 7 x 8 ?
+54
+*56
+64
+
+La baleine est un poisson.
+Vrai
+*Faux`;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let code = '', joueur = null, minuterie = null, dernier = '', tour = 0;
+
+const MOTEUR = 'https://script.google.com/macros/s/AKfycbyy5MiINfcHdXMaW70x5Ykr8IKSlYM7r9aa7_qkhOHL33_gorpJk_k-dWHWV5w0QEUmFQ/exec';
+// Appel anonyme : le compte Google du téléphone n'est pas envoyé.
+async function appel(fn, ...args) {
+  const r = await fetch(MOTEUR, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn, args }) });
+  const d = await r.json();
+  if (d.erreur) throw new Error(d.erreur);
+  return d.ok;
+}
+function erreur(e) { $('erreur').textContent = e ? String(e.message || e).replace(/^Error: /, '') : ''; }
+function afficher(html) { $('ecran').innerHTML = html; erreur(); }
+const teinte = (r, i) => /^vrai$/i.test(r) ? 'vrai' : /^faux$/i.test(r) ? 'faux' : 'c' + i;
+function confettis() {
+  ['#ffd166','#e5486b','#3a7bd5','#1f9d78','#fff'].forEach(c => {
+    for (let k = 0; k < 16; k++) {
+      const d = document.createElement('div');
+      d.className = 'confetti';
+      d.style.cssText = `left:${Math.random() * 100}vw;background:${c};animation-delay:${Math.random() * 1.5}s`;
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 5000);
+    }
+  });
+}
+function arreter() { tour++; clearTimeout(minuterie); dernier = ''; }
+
+// Interroge le serveur en boucle ; une seule requête à la fois.
+function suivre(fn, delai) {
+  arreter();
+  const moi = tour;
+  const boucle = async () => {
+    try {
+      const r = await fn();
+      if (moi !== tour) return;
+      erreur();
+      r.dessiner();
+    } catch (e) { if (moi === tour) erreur(e); }
+    if (moi === tour) minuterie = setTimeout(boucle, delai);
+  };
+  boucle();
+}
+
+/* ---------- Accueil ---------- */
+function accueil() {
+  arreter();
+  afficher(`
+    <input id="codePartie" inputmode="numeric" placeholder="Code de la partie">
+    <input id="nom" maxlength="18" placeholder="Prénom ou pseudo">
+    <div><button id="go">Jouer</button></div>
+    <button class="discret" id="anim">Animer une partie</button>`);
+  $('go').onclick = async () => {
+    $('go').disabled = true;
+    try {
+      joueur = await appel('rejoindre', $('codePartie').value, $('nom').value);
+      sauver();
+      jouer();
+    } catch (e) { erreur(e); $('go').disabled = false; }
+  };
+  $('anim').onclick = connexion;
+}
+
+// Si le téléphone recharge la page, on reprend sa place.
+function sauver() { try { sessionStorage.setItem('quiz', JSON.stringify(joueur)); } catch (e) {} }
+function relire() { try { return JSON.parse(sessionStorage.getItem('quiz')); } catch (e) { return null; } }
+
+/* ---------- Joueur ---------- */
+function jouer() {
+  suivre(async () => {
+    const e = await appel('etatJoueur', joueur.partie, joueur.pid);
+    return { dessiner: () => dessinerJoueur(e) };
+  }, 1500);
+}
+
+function dessinerJoueur(e) {
+  if (!e) { joueur = null; sauver(); accueil(); erreur('La partie est terminée.'); return; }
+  const cle = e.phase + e.n + (e.repondu ? 'r' : '') + (e.phase === 'question' && e.reste <= 0 ? 't' : '');
+  if (cle === dernier) return;
+  dernier = cle;
+  if (e.phase === 'attente') {
+    afficher(`<p class="question">C'est bon, ${esc(e.nom)} !</p><p>Regarde le grand écran, ça va commencer.</p>`);
+  } else if (e.phase === 'question') {
+    if (e.repondu || e.reste <= 0) {
+      afficher(`<p class="question">${e.repondu ? 'Réponse envoyée' : 'Temps écoulé'}</p><p>On attend la correction…</p>`);
+      return;
+    }
+    afficher(`<p class="question">${esc(e.question)}</p><div class="grille">${
+      e.reponses.map((r, i) => `<button class="rep ${teinte(r, i)}" data-i="${i}">${esc(r)}</button>`).join('')}</div>`);
+    document.querySelectorAll('.rep').forEach(b => b.onclick = async () => {
+      document.querySelectorAll('.rep').forEach(x => x.disabled = true);
+      try { await appel('repondre', joueur.partie, joueur.pid, e.n, Number(b.dataset.i)); dernier = ''; }
+      catch (err) { erreur(err); dernier = ''; }
+    });
+  } else if (e.phase === 'correction' && e.aLaFin) {
+    afficher(`<p class="etape">Réponse ${e.n + 1}</p><p class="gros">${e.gain ? '+' + e.gain : 'Raté'}</p><p>Regarde le grand écran.</p>`);
+  } else if (e.phase === 'correction') {
+    afficher(`<p class="gros">${e.gain ? '+' + e.gain : 'Raté'}</p>
+      <p>${e.score} points · ${e.rang}<sup>${e.rang === 1 ? 'er' : 'e'}</sup> sur ${e.nb}</p>`);
+  } else {
+    afficher(`<p class="question">Fini !</p><p class="gros">${e.rang}<sup>${e.rang === 1 ? 'er' : 'e'}</sup></p><p>${e.score} points · ${e.justes} bonne(s) réponse(s)</p>`);
+  }
+}
+
+/* ---------- Animateur ---------- */
+function connexion() {
+  arreter();
+  afficher(`<input id="code" type="password" placeholder="Code animateur">
+    <div><button id="ok">Entrer</button></div><button class="discret" id="retour">Retour</button>`);
+  $('retour').onclick = accueil;
+  $('ok').onclick = async () => {
+    try { code = $('code').value; preparer(await appel('listerQuiz', code)); }
+    catch (e) { erreur(e); }
+  };
+}
+
+function preparer(liste) {
+  arreter();
+  afficher(`
+    <select id="choix"><option value="">Nouveau quiz (exemple)</option>${
+      liste.map((q, i) => `<option value="${i}">${esc(q.nom)}</option>`).join('')}</select>
+    <input id="titre" maxlength="60" placeholder="Nom du quiz">
+    <p class="aide">Une question, puis 2 à 4 réponses, une * devant la bonne. Ligne vide entre deux questions. Une ligne qui commence par &gt; donne l'explication.</p>
+    <textarea id="texte"></textarea>
+    <p><label><input id="aLaFin" type="checkbox" checked style="width:auto"> Donner les réponses à la fin, une par une</label></p>
+    <p><label>Secondes par question <input id="sec" type="number" min="5" max="120" value="20" style="width:110px"></label></p>
+    <button id="enr">Enregistrer le quiz</button><button id="lancer">Lancer la partie</button>
+    <div><button class="discret" id="reprendre">Reprendre la partie en cours</button></div>`);
+  $('texte').value = EXEMPLE;
+  $('choix').onchange = () => {
+    const q = liste[$('choix').value];
+    $('titre').value = q ? q.nom : '';
+    $('texte').value = q ? q.texte : EXEMPLE;
+  };
+  $('enr').onclick = async () => {
+    try {
+      await appel('enregistrerQuiz', code, $('titre').value, $('texte').value);
+      liste = await appel('listerQuiz', code);
+      const texte = $('texte').value, nom = $('titre').value.trim(), sec = $('sec').value;
+      preparer(liste);
+      $('titre').value = nom; $('texte').value = texte; $('sec').value = sec;
+      $('choix').value = liste.findIndex(q => q.nom === nom);
+      erreur('Quiz enregistré.');
+    } catch (e) { erreur(e); }
+  };
+  $('lancer').onclick = async () => {
+    $('lancer').disabled = true;
+    try { await appel('creerPartie', code, $('texte').value, $('sec').value, $('aLaFin').checked); animer(); }
+    catch (e) { erreur(e); $('lancer').disabled = false; }
+  };
+  $('reprendre').onclick = animer;
+}
+
+function animer() {
+  suivre(async () => {
+    const e = await appel('etatAnimateur', code);
+    return { dessiner: () => dessinerAnimateur(e) };
+  }, 1500);
+}
+
+async function suite(e) {
+  try {
+    await appel('avancer', code, e.phase + ':' + e.n);
+    animer();
+  } catch (err) { erreur(err); dernier = ''; }
+}
+
+function dessinerAnimateur(e) {
+  if (!e) { arreter(); afficher('<p>Aucune partie en cours.</p><button id="r">Retour</button>'); $('r').onclick = connexion; return; }
+  const podium = n => `<ol>${e.joueurs.slice(0, n).map(j => `<li><b>${esc(j.nom)}</b><span>${j.justes} ✓ · ${j.score} pts</span></li>`).join('')}</ol>`;
+  const tuiles = (bonne, rep) => `<div class="grille">${e.reponses.map((r, i) =>
+    `<div class="rep ${teinte(r, i)} ${bonne !== undefined && bonne !== i ? 'pale' : ''}">${esc(r)}${
+      rep ? `<br><small>${rep[i]} réponse(s)</small>` : ''}</div>`).join('')}</div>`;
+
+  if (e.phase === 'question') {
+    const s = Math.ceil(e.reste / 1000);
+    if (dernier !== 'q' + e.n) {
+      dernier = 'q' + e.n;
+      afficher(`<p class="etape">Question ${e.n + 1} / ${e.total}</p><p class="question">${esc(e.question)}</p>
+        <div class="chrono" id="chrono"></div>${tuiles()}<p id="nbRep"></p><button id="suite">${e.aLaFin ? 'Passer à la suite' : 'Voir la réponse'}</button>`);
+      $('suite').onclick = () => suite(e);
+    }
+    $('chrono').textContent = s;
+    $('chrono').classList.toggle('vite', s <= 5);
+    $('nbRep').textContent = `${e.ontRepondu} réponse(s) sur ${e.joueurs.length}`;
+    // Correction automatique à la fin du temps ou quand tout le monde a répondu.
+    if (e.reste <= 0 || (e.joueurs.length && e.ontRepondu >= e.joueurs.length)) suite(e);
+    return;
+  }
+  const cle = e.phase + e.n + e.joueurs.length;
+  if (cle === dernier) return;
+  dernier = cle;
+  if (e.phase === 'attente') {
+    afficher(`<p>Code de la partie</p><p class="gros code">${e.id}</p>
+      <p>${e.joueurs.length} joueur(s)</p>
+      <div class="noms">${e.joueurs.map(j => `<span>${esc(j.nom)}</span>`).join('')}</div>
+      <p><button id="suite" ${e.joueurs.length ? '' : 'disabled'}>Commencer</button></p>`);
+  } else if (e.phase === 'correction') {
+    afficher(`<p class="etape">Réponse ${e.n + 1} / ${e.total}</p><p class="question">${esc(e.question)}</p>${tuiles(e.bonne, e.repartition)}${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}${e.aLaFin ? '' : podium(5)}
+      <button id="suite">${e.n + 1 >= e.total ? 'Voir le podium' : e.aLaFin ? 'Réponse suivante' : 'Question suivante'}</button>`);
+  } else {
+    afficher(`<p class="question">Podium</p>${podium(30)}<button id="nouveau">Nouvelle partie</button>`);
+    arreter();
+    confettis();
+    $('nouveau').onclick = async () => preparer(await appel('listerQuiz', code));
+    return;
+  }
+  $('suite').onclick = () => suite(e);
+}
+
+joueur = relire();
+if (joueur) jouer(); else accueil();
+</script>
+</body>
+</html>
