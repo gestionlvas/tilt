@@ -61,6 +61,7 @@
   li span { margin-left: auto; font-weight: 800; white-space: nowrap; }
   .note { font-size: 1.35rem; background: #fff0c2; border-radius: 18px; padding: 18px; margin-top: 24px; }
   .note::before { content: "💡 "; }
+  #stop { background: #fff; color: #c1121f; box-shadow: 0 5px 0 #0003; }
   .erreur { color: #fff; font-weight: 700; min-height: 1.4em; margin-top: 12px; }
   .aide { color: #7a7196; font-size: .95rem; }
   .confetti { position: fixed; top: -20px; width: 10px; height: 16px; pointer-events: none; animation: chute 3s linear forwards; }
@@ -73,6 +74,7 @@
   <h1 aria-label="Tilt !"><span>T</span><span>i</span><span>l</span><span>t</span><span>!</span></h1>
   <div id="ecran"></div>
   <div class="erreur" id="erreur"></div>
+  <button id="stop" hidden>Arrêter la partie</button>
 </main>
 
 <script>
@@ -117,7 +119,7 @@ function confettis() {
     }
   });
 }
-function arreter() { tour++; clearTimeout(minuterie); dernier = ''; }
+function arreter() { tour++; clearTimeout(minuterie); dernier = ''; $('stop').hidden = true; }
 
 // Interroge le serveur en boucle ; une seule requête à la fois.
 function suivre(fn, delai) {
@@ -249,6 +251,18 @@ function animer() {
     const e = await appel('etatAnimateur', code);
     return { dessiner: () => dessinerAnimateur(e) };
   }, 1500);
+  const stop = $('stop');
+  let confirme = false;
+  stop.hidden = false;
+  stop.textContent = 'Arrêter la partie';
+  stop.onclick = async () => {
+    // Deux clics, pour ne pas arrêter par erreur.
+    if (!confirme) { confirme = true; stop.textContent = 'Confirmer l\u2019arrêt ?'; return; }
+    try {
+      await appel('arreterPartie', code);
+      preparer(await appel('listerQuiz', code));
+    } catch (e) { erreur(e); }
+  };
 }
 
 async function suite(e) {
